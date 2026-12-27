@@ -1,0 +1,64 @@
+datasource db {
+  provider = "mysql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id        Int                 @id @default(autoincrement())
+  nama      String
+  email     String              @unique
+  password  String
+  role      Role                @default(USER)
+  createdAt DateTime            @default(now())
+  riwayat   RiwayatKonsultasi[]
+}
+
+model Penyakit {
+  id          Int                 @id @default(autoincrement())
+  kode        String              @unique
+  nama        String
+  deskripsi   String              @db.Text
+  solusiAwal  String              @db.Text
+  aturan      AturanDiagnosis[]
+  riwayat     RiwayatKonsultasi[]
+}
+
+model Gejala {
+  id           Int               @id @default(autoincrement())
+  kode         String            @unique
+  nama         String
+  bagianTulang String
+  aturan       AturanDiagnosis[]
+}
+
+model AturanDiagnosis {
+  id         Int      @id @default(autoincrement())
+  penyakitId Int
+  gejalaId   Int
+  bobotPakar Float
+  penyakit   Penyakit @relation(fields: [penyakitId], references: [id], onDelete: Cascade)
+  gejala     Gejala   @relation(fields: [gejalaId], references: [id], onDelete: Cascade)
+
+  @@unique([penyakitId, gejalaId])
+}
+
+model RiwayatKonsultasi {
+  id                  Int       @id @default(autoincrement())
+  userId              Int?
+  namaPasien          String
+  usia                Int?
+  gejalaDipilih       Json
+  hasilPenyakitId     Int?
+  persentaseKeyakinan Float
+  createdAt           DateTime  @default(now())
+  user                User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  hasilPenyakit       Penyakit? @relation(fields: [hasilPenyakitId], references: [id])
+}
