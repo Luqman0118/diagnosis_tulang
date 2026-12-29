@@ -61,11 +61,18 @@ export default function FormDiagnosis({
     setHasil(data);
   };
 
+  const tanggalCetak = new Date().toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+
   return (
     <div className="space-y-6">
+      {/* Form Input (Disembunyikan total saat dicetak ke PDF) */}
       <form
         onSubmit={handleSubmit}
-        className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5"
+        className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-5 print:hidden"
       >
         {error && (
           <div className="p-3 rounded-lg bg-red-50 text-red-600 text-sm border border-red-200">
@@ -152,7 +159,7 @@ export default function FormDiagnosis({
               href="/riwayat"
               className="text-sm text-teal-600 hover:text-teal-700 font-medium"
             >
-              Riwayat Konsultasi
+              Riwayat Saya
             </Link>
           </div>
           <button
@@ -165,14 +172,42 @@ export default function FormDiagnosis({
         </div>
       </form>
 
+      {/* Kartu Hasil Analisis (Satu-satunya bagian yang dicetak ke PDF) */}
       {hasil && (
-        <div className="bg-white p-6 rounded-2xl border border-teal-200 shadow-sm space-y-4">
+        <div className="bg-white p-6 rounded-2xl border border-teal-200 shadow-sm space-y-5 print:border-none print:shadow-none print:p-2">
+          {/* Kop Laporan Khusus Cetak PDF */}
+          <div className="hidden print:block border-b-2 border-teal-700 pb-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-xl font-extrabold text-teal-700">
+                  OsteoCare Expert
+                </h1>
+                <p className="text-xs text-slate-500">
+                  Laporan Hasil Skrining Sistem Pakar Penyakit Tulang
+                </p>
+              </div>
+              <p className="text-xs text-slate-500">Tanggal: {tanggalCetak}</p>
+            </div>
+            <div className="mt-3 pt-3 border-t border-slate-200 text-sm text-slate-700 flex flex-wrap gap-x-6 gap-y-1">
+              <p>
+                <strong>Nama Pasien:</strong> {namaPasien}
+              </p>
+              {usia && (
+                <p>
+                  <strong>Usia:</strong> {usia} tahun
+                </p>
+              )}
+            </div>
+          </div>
+
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-800">Hasil Analisis Sistem Pakar</h2>
+            <h2 className="text-lg font-bold text-slate-800">
+              Hasil Analisis Sistem Pakar
+            </h2>
             <button
               type="button"
               onClick={() => window.print()}
-              className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition print:hidden"
+              className="px-3.5 py-1.5 text-xs font-medium text-white bg-teal-600 hover:bg-teal-700 rounded-lg transition print:hidden"
             >
               Cetak Hasil
             </button>
@@ -192,16 +227,16 @@ export default function FormDiagnosis({
                     {hasil.hasilUtama.persentase}%
                   </span>
                 </div>
-                <p className="text-sm text-slate-700 mt-2">
+                <p className="text-sm text-slate-700 mt-2 leading-relaxed">
                   {hasil.hasilUtama.penyakit.deskripsi}
                 </p>
               </div>
 
-              <div>
-                <h4 className="text-sm font-semibold text-slate-800 mb-1">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <h4 className="text-sm font-bold text-slate-800 mb-1">
                   Saran Penanganan Awal:
                 </h4>
-                <p className="text-sm text-slate-600 leading-relaxed">
+                <p className="text-sm text-slate-700 leading-relaxed">
                   {hasil.hasilUtama.penyakit.solusiAwal}
                 </p>
               </div>
@@ -212,12 +247,20 @@ export default function FormDiagnosis({
             </p>
           )}
 
-          <div className="pt-3 border-t border-slate-100 flex justify-end print:hidden">
+          {/* Disclaimer Medis (Tampil di layar maupun di hasil cetak PDF) */}
+          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+            <strong>Disclaimer Medis:</strong> Hasil ini merupakan pengecekan awal secara otomatis
+            berdasarkan metode sistem pakar dan bukan merupakan diagnosis medis final. Anda sangat
+            disarankan untuk berkonsultasi dan memeriksakan diri secara langsung ke dokter atau
+            dokter spesialis ortopedi untuk mendapatkan pemeriksaan dan kepastian diagnosis yang akurat.
+          </div>
+
+          <div className="pt-2 border-t border-slate-100 flex justify-end print:hidden">
             <Link
               href="/riwayat"
               className="text-sm font-medium text-teal-600 hover:text-teal-700 hover:underline"
             >
-              Lihat Semua Riwayat Konsultasi →
+              Lihat Riwayat Konsultasi Saya →
             </Link>
           </div>
         </div>

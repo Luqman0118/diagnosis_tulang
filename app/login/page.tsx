@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { signIn, getSession } from 'next-auth/react';
+import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
@@ -24,27 +24,34 @@ export default function LoginPage() {
     });
 
     if (res?.error) {
-      setError('Email atau password salah.');
       setLoading(false);
+      setError('Email atau password salah.');
       return;
     }
 
-    const session = await getSession();
-    if (session?.user?.role === 'ADMIN') {
+    // Cek role akun yang baru saja login
+    const sessionRes = await fetch('/api/auth/session');
+    const sessionData = await sessionRes.json();
+
+    setLoading(false);
+
+    if (sessionData?.user?.role === 'ADMIN') {
       router.push('/admin');
     } else {
-      router.push('/diagnosis');
+      router.push('/');
     }
     router.refresh();
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
-        <h1 className="text-2xl font-bold text-slate-800 mb-2">Masuk ke Sistem</h1>
-        <p className="text-sm text-slate-500 mb-6">
-          Sistem Pakar Diagnosis Penyakit Tulang
-        </p>
+      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
+        <div className="text-center mb-6">
+          <h1 className="text-2xl font-bold text-slate-800">Masuk ke Akun</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Sistem Pakar Diagnosis Penyakit Tulang
+          </p>
+        </div>
 
         {error && (
           <div className="mb-4 p-3 rounded-lg bg-red-50 text-red-600 text-sm border border-red-200">
@@ -62,8 +69,8 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@tulang.id"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              placeholder="nama@email.com"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
           </div>
 
@@ -77,25 +84,31 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
+              className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg transition disabled:opacity-50"
+            className="w-full py-2.5 px-4 bg-teal-600 hover:bg-teal-700 text-white font-medium rounded-lg transition disabled:opacity-50"
           >
             {loading ? 'Memproses...' : 'Masuk'}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Belum punya akun pasien?{' '}
+        <p className="text-center text-sm text-slate-600 mt-6">
+          Belum punya akun?{' '}
           <Link href="/register" className="text-teal-600 font-medium hover:underline">
             Daftar di sini
           </Link>
         </p>
+
+        <div className="text-center mt-4">
+          <Link href="/" className="text-xs text-slate-400 hover:text-slate-600">
+            ← Kembali ke Beranda
+          </Link>
+        </div>
       </div>
     </div>
   );

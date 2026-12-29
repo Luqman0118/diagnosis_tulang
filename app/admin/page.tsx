@@ -52,12 +52,6 @@ export default async function AdminDashboardPage() {
             >
               Semua Riwayat ({totalKonsultasi})
             </Link>
-            <Link
-              href="/diagnosis"
-              className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-lg transition"
-            >
-              Uji Diagnosis
-            </Link>
             <form
               action={async () => {
                 'use server';

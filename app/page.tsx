@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { auth } from '@/auth';
+import { auth, signOut } from '@/auth';
 import { prisma } from '@/lib/prisma';
 
 export default async function HomePage() {
@@ -23,26 +23,40 @@ export default async function HomePage() {
           <nav className="flex items-center gap-3">
             {isLoggedIn ? (
               <>
-                {isAdmin && (
-                  <Link
-                    href="/admin"
-                    className="px-3.5 py-2 text-sm font-medium text-slate-700 hover:text-teal-700 transition"
-                  >
-                    Dashboard Admin
-                  </Link>
-                )}
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-50 text-teal-800 text-xs font-medium border border-teal-200">
+                  <span className="w-2 h-2 rounded-full bg-teal-600" />
+                  Halo, {session.user.name}
+                </span>
+
                 <Link
                   href="/riwayat"
                   className="px-3.5 py-2 text-sm font-medium text-slate-700 hover:text-teal-700 transition"
                 >
-                  Riwayat Saya
+                  {isAdmin ? 'Semua Riwayat' : 'Riwayat Saya'}
                 </Link>
-                <Link
-                  href="/diagnosis"
-                  className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-lg transition"
+
+                {!isAdmin && (
+                  <Link
+                    href="/diagnosis"
+                    className="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium rounded-lg transition"
+                  >
+                    Mulai Diagnosis
+                  </Link>
+                )}
+
+                <form
+                  action={async () => {
+                    'use server';
+                    await signOut({ redirectTo: '/login' });
+                  }}
                 >
-                  Mulai Diagnosis
-                </Link>
+                  <button
+                    type="submit"
+                    className="px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg transition"
+                  >
+                    Keluar
+                  </button>
+                </form>
               </>
             ) : (
               <>
@@ -90,7 +104,7 @@ export default async function HomePage() {
                 href="/riwayat"
                 className="px-6 py-3 bg-white hover:bg-slate-100 text-slate-700 font-semibold rounded-xl border border-slate-300 transition"
               >
-                Lihat Riwayat Konsultasi
+                {isAdmin ? 'Lihat Semua Riwayat' : 'Lihat Riwayat Saya'}
               </Link>
             ) : (
               <Link
@@ -116,7 +130,7 @@ export default async function HomePage() {
                 </div>
                 <h3 className="font-semibold text-slate-800 mb-1">Masuk / Daftar Akun</h3>
                 <p className="text-sm text-slate-600">
-                  Gunakan akun pasien agar hasil pemeriksaan tersimpan rapi ke dalam riwayat konsultasi Anda.
+                  Gunakan akun pasien agar setiap hasil pemeriksaan tersimpan aman ke riwayat pribadi Anda.
                 </p>
               </div>
               <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200">
@@ -132,9 +146,9 @@ export default async function HomePage() {
                 <div className="w-8 h-8 rounded-lg bg-teal-600 text-white font-bold flex items-center justify-center text-sm mb-3">
                   3
                 </div>
-                <h3 className="font-semibold text-slate-800 mb-1">Hasil & Rekomendasi</h3>
+                <h3 className="font-semibold text-slate-800 mb-1">Hasil & Riwayat</h3>
                 <p className="text-sm text-slate-600">
-                  Sistem menghitung nilai persentase keyakinan pakar dan memberikan saran penanganan awal.
+                  Sistem menghitung persentase keyakinan pakar, saran penanganan, dan menyimpannya ke riwayat Anda.
                 </p>
               </div>
             </div>
